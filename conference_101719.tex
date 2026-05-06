@@ -1,0 +1,372 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{url}
+\usepackage{float}
+
+% TIKZ SETUP FOR METHODOLOGY FLOWCHART
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+% DEFINING BIBTEX STYLE for IEEE
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Smart Agrocare Portal: A Mobile-First AI Framework for Real-Time Plant Disease Detection with Local Inference API}
+
+\author{
+    \begin{tabular}{ccc}
+        \begin{tabular}[t]{@{}c@{}}
+            \large M.Vaishnavi \\
+            \normalsize Assistant Professor \\
+            \normalsize \textit{School of Computer Science and Engineering} \\
+            \normalsize \textit{REVA University} \\
+            \normalsize Bengaluru, Karnataka\\
+            \normalsize vais9095@gmail.com
+        \end{tabular} &
+        \begin{tabular}[t]{@{}c@{}}
+            \large Varshith H \\
+            \normalsize \textit{Dept. of Computer Science \& IT} \\
+            \normalsize \textit{REVA University} \\
+            \normalsize Bengaluru, Karnataka \\
+            \normalsize hvarshith5@gmail.com
+        \end{tabular} &
+        \begin{tabular}[t]{@{}c@{}}
+            \large Abhishek Gowda S \\
+            \normalsize \textit{Dept. of Computer Science \& IT} \\
+            \normalsize \textit{REVA University} \\
+            \normalsize Bengaluru, Karnataka \\
+            \normalsize abhigowdas8785@gmail.com
+        \end{tabular} \\
+        \\ \vspace{0.2cm} \\
+        \multicolumn{3}{c}{
+            \begin{tabular}{c@{\hspace{2cm}}c}
+                \begin{tabular}[t]{@{}c@{}}
+                    \large Anjan J \\
+                    \normalsize \textit{Dept. of Computer Science \& IT} \\
+                    \normalsize \textit{REVA University} \\
+                    \normalsize Bengaluru, Karnataka \\
+                    \normalsize acchuanjan18@gmail.com
+                \end{tabular} &
+                \begin{tabular}[t]{@{}c@{}}
+                    \large Vishwanath \\
+                    \normalsize \textit{Dept. of Computer Science \& IT} \\
+                    \normalsize \textit{REVA University} \\
+                    \normalsize Bengaluru, Karnataka \\
+                    \normalsize vishwanathpatil937@gmail.com
+                \end{tabular}
+            \end{tabular}
+        }
+    \end{tabular}
+}
+
+\maketitle
+
+\begin{abstract}
+Small-scale farmers in developing regions encounter substantial crop losses because early disease diagnosis is often unavailable at the point of need. Many existing solutions rely on remote cloud processing, introducing network dependency, latency, and additional operational complexity in low-connectivity zones. In this paper, we present the \textbf{Smart Agrocare Portal}, a mobile-first disease assistance system that combines a React Native application with a local Flask inference service powered by a PyTorch EfficientNet-B0 classifier. The application supports end-to-end workflows for image capture, prediction display, disease guidance, recent scan history, and community marker logging. To improve reliability in practical use, the inference pipeline incorporates confidence and top-2 margin checks to reject uncertain classifications. The implemented system demonstrates a robust, modular architecture for real-time crop disease advisory and establishes a practical pathway toward scalable precision agriculture support.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Plant Disease Detection, Precision Agriculture, React Native, Flask, PyTorch, EfficientNet-B0, Mobile AI.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Worldwide agricultural stability faces severe risks from the rapid spread of phytopathologies, leading to substantial annual reductions in crop yields. Small-scale farmers in developing areas are particularly vulnerable because diagnosis is often delayed until expert consultation is available. While recent computer vision advances have achieved high disease-classification accuracy \cite{b1}, many practical deployments still depend on cloud-first architectures.
+
+In a common cloud scenario, a farmer captures a diseased leaf image and uploads it to a remote server for inference. For rural deployments, this workflow introduces key bottlenecks:
+\begin{enumerate}
+    \item \textbf{Connectivity Dependency:} Reliable internet is often unavailable in agricultural regions.
+    \item \textbf{Latency and Throughput:} Uploading high-resolution images and waiting for a remote response delays intervention.
+    \item \textbf{Adoption Barriers:} Data transfer cost and privacy concerns reduce trust and long-term usage.
+\end{enumerate}
+
+To address these limitations, we present the \textbf{Smart Agrocare Portal}, which uses a mobile-first front end and a local inference API. Instead of cloud dependency, the solution provides near real-time diagnostics through a nearby service endpoint, while preserving a practical local-first app experience via device storage for user records and workflow continuity.
+
+\section{Literature Survey}
+Automated plant disease recognition has evolved from handcrafted feature extraction to deep learning driven methods.
+
+\subsection{Traditional Machine Learning Approaches}
+Earlier methods used manually engineered descriptors with classifiers such as Support Vector Machines and K-Nearest Neighbors. While computationally lighter, these methods showed weaker robustness to background complexity and illumination variance in real field images \cite{b5}.
+
+\subsection{Deep Learning and CNNs}
+Convolutional Neural Networks significantly improved classification quality in this domain. Mohanty \textit{et al.} \cite{b1} demonstrated strong performance on PlantVillage-scale datasets. Subsequent transfer-learning studies reported improved convergence and generalization with pretrained backbones \cite{b5,b6}.
+
+\subsection{Cloud vs. Local/Edge-Oriented Deployment}
+Most production prototypes deploy model inference in the cloud, keeping the mobile app as a thin client. Recent surveys indicate this introduces practical deployment barriers in agriculture because connectivity quality is inconsistent \cite{b10}. Lightweight and deployment-aware models are therefore increasingly explored for mobile and edge use cases \cite{b2,b8,b9}.
+
+\begin{table}[htbp]
+\caption{Comparison of Related Works and Proposed System}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Study} & \textbf{Method} & \textbf{Deployment} & \textbf{Limitation} \\
+\hline
+Mohanty et al. \cite{b1} & CNN (AlexNet) & Cloud & Requires internet \\
+\hline
+Chen et al. \cite{b5} & Transfer Learning & Cloud & High remote dependency \\
+\hline
+Saleem et al. \cite{b9} & Edge Intelligence & Mobile/Edge & Limited advisory integration \\
+\hline
+\textbf{Proposed} & \textbf{EfficientNet-B0 + API} & \textbf{Local-First Hybrid} & \textbf{Cloud-independent core flow} \\
+\hline
+\end{tabular}%
+}
+\end{center}
+\label{tab_lit}
+\end{table}
+
+\section{Proposed Solution}
+To counter the shortcomings highlighted in prior works, we introduce the \textbf{Smart Agrocare Portal} as an integrated mobile and local-inference framework.
+
+The solution is built on three pillars:
+\begin{enumerate}
+    \item \textbf{Mobile-First Workflow:} A React Native interface for capture/upload, prediction visualization, disease advisory, and user navigation with low interaction friction.
+    \item \textbf{Local Inference API:} A Flask service running a PyTorch EfficientNet-B0 model for classification from image payloads, returning ranked classes and confidence values.
+    \item \textbf{Integrated Advisory Loop:} Predicted class labels are mapped to disease descriptions and remedy guidance to close the loop from detection to action.
+\end{enumerate}
+
+The approach improves operational practicality by reducing dependence on remote cloud servers while retaining modular scalability for future deployment expansion.
+
+In contrast to thin-client architectures, the proposed system keeps the user workflow tightly coupled with actionable outputs. The prediction response is not treated as a standalone label; instead, it is contextualized through disease descriptions, localized remedy steps, and continuity features such as recent scan history. This design choice improves usability in practical farming scenarios where decisions must be made quickly and repeatedly over a season.
+
+From a software architecture standpoint, the separation between UI, data storage, and inference service allows each layer to be updated independently. Model improvements can be introduced by updating backend checkpoints and class maps, while frontend enhancements can evolve in parallel without retraining constraints. This modularity supports maintainability and long-term deployment.
+
+\section{System Architecture}
+The system follows a structured pipeline from image capture to local API inference and advisory rendering, as illustrated in Fig. \ref{fig1}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    >=Stealth,
+    node distance=0.65cm and 0.6cm,
+    block/.style={rectangle, draw=black, thick, fill=white, text width=2.25cm, align=center, minimum height=0.8cm, rounded corners=2pt},
+    database/.style={cylinder, draw=black, thick, aspect=0.3, shape border rotate=90, text width=1.45cm, align=center, minimum height=1.05cm, fill=white},
+    container/.style={rectangle, draw=black!70, dashed, thick, inner sep=0.5cm, fill=gray!5},
+    arrow/.style={->, thick, draw=black!80}
+]
+
+\node[block] (input) {Raw Leaf Image \\ \footnotesize (Camera / Gallery)};
+\node[block, right=0.8cm of input] (preproc) {Client Processing \\ \footnotesize Resize \& Encode};
+\node[block, right=0.8cm of preproc] (api) {Flask API Inference \\ \footnotesize Predict Endpoint};
+
+\node[block, above=0.8cm of api] (model) {EfficientNet-B0 \\ \footnotesize PyTorch Classifier};
+\node[block, below=0.8cm of api] (output) {UI Rendering \\ \footnotesize Diagnosis \& Advice};
+\node[database, left=1cm of output] (db) {Local Advisory \\ Data};
+
+\begin{scope}[on background layer]
+    \node[container, fit=(preproc) (api) (output) (model) (db), label={[font=\bfseries]above:Smart Agrocare Execution Pipeline}] (sandbox) {};
+\end{scope}
+
+\draw[arrow] (input) -- (preproc);
+\draw[arrow] (preproc) -- (api);
+\draw[arrow] (model) -- (api);
+\draw[arrow] (api) -- (output);
+\draw[arrow] (db) -- (output);
+
+\end{tikzpicture}
+\caption{System architecture of Smart Agrocare with mobile client, local inference API, and advisory rendering flow.}
+\label{fig1}
+\end{figure}
+
+\subsection{Mobile Application Framework}
+The client application is developed in React Native with TypeScript and Expo tooling. This stack supports rapid cross-platform development while maintaining access to camera/gallery input and responsive interface behavior.
+
+\subsection{Inference and Service Layer}
+The core prediction engine is implemented in Flask with CORS support. The service loads a trained EfficientNet-B0 checkpoint and processes incoming images through a standardized preprocessing pipeline prior to classification.
+
+At request time, the API validates payload format, decodes image content, applies normalization transforms, and executes a forward pass through the classifier. The returned response includes predicted class, confidence score, ranked alternatives, and rejection indicators for uncertain samples. This design reduces ambiguous outputs and gives the mobile client deterministic behavior for retry prompts.
+
+\section{Methodology}
+
+\subsection{Data Acquisition and Preparation}
+A curated dataset covering healthy and diseased leaf classes is used for supervised training. During model development, images are cleaned, class-balanced where feasible, and transformed using augmentation (e.g., random rotations, flips, and scale jitter) to improve generalization under field variability.
+
+To avoid label leakage and over-optimistic metrics, dataset splits are performed at the class-balanced level with disjoint training and validation partitions. Samples with extreme blur, severe compression artifacts, or non-leaf dominant regions are filtered during preprocessing. This ensures the learned representations correspond to pathology cues instead of acquisition noise.
+
+\subsection{Model Architecture and Training}
+The proposed pipeline uses transfer learning with EfficientNet-B0 as the feature extractor and a task-specific classification head. This configuration balances representational quality and computational practicality.
+
+Training uses mini-batch optimization with categorical cross-entropy objective and validation-based checkpoint selection. The resulting model learns hierarchical pathology-aware features such as lesion patterns and chlorotic boundaries.
+
+\begin{equation}
+z = W_2 \sigma(W_1 f(x) + b_1) + b_2
+\label{eq1}
+\end{equation}
+\begin{equation}
+P(c|x) = \text{softmax}(z)
+\label{eq2}
+\end{equation}
+
+The classification block is defined by Equations \eqref{eq1} and \eqref{eq2}. Here, $x$ is the input tensor, $f(x)$ is the extracted feature vector, $W_1,b_1,W_2,b_2$ are trainable parameters, $\sigma$ denotes activation, and $P(c|x)$ is the output class-probability distribution.
+
+\subsection{Training Configuration and Selection Strategy}
+The optimization process uses mini-batch gradient descent with adaptive learning-rate control and early stopping based on validation loss. Checkpoint selection is driven by the best validation epoch rather than final epoch state to improve generalization in deployment. Alongside top-1 validation accuracy, model selection considers confidence calibration behavior, since the inference service applies confidence-threshold and top-2 margin logic during runtime.
+
+The final exported bundle contains model weights, class-name mapping, and metrics metadata. This separation allows the serving layer to remain stateless and simplifies versioned model rollout.
+
+\section{Implementation Details}
+
+\subsection{Image Processing Pipeline}
+The application executes a deterministic preprocessing and inference request flow, shown in Fig. \ref{fig_pipeline}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize,
+    >=Stealth,
+    node distance=0.45cm and 0.45cm,
+    block/.style={rectangle, draw=black, thick, fill=white, text width=2.55cm, align=center, minimum height=0.72cm, rounded corners=2pt},
+    arrow/.style={->, thick, draw=black!80}
+]
+
+\node[block] (step1) {\textbf{1. Input Capture} \\ \footnotesize \texttt{expo-image-picker}};
+\node[block, below=of step1] (step2) {\textbf{2. Resize/Compress} \\ \footnotesize \texttt{expo-image-manipulator}};
+\node[block, below=of step2] (step3) {\textbf{3. Encode Payload} \\ \footnotesize Base64 + metadata};
+\node[block, right=of step3] (step4) {\textbf{4. POST Request} \\ \footnotesize \texttt{/predict} endpoint};
+\node[block, above=of step4] (step5) {\textbf{5. Server Preprocess} \\ \footnotesize normalize + tensorize};
+\node[block, above=of step5] (step6) {\textbf{6. Model Inference} \\ \footnotesize EfficientNet-B0};
+\node[block, right=of step6] (step7) {\textbf{7. UI Result} \\ \footnotesize class + confidence};
+
+\draw[arrow] (step1) -- (step2);
+\draw[arrow] (step2) -- (step3);
+\draw[arrow] (step3) -- (step4);
+\draw[arrow] (step4) -- (step5);
+\draw[arrow] (step5) -- (step6);
+\draw[arrow] (step6) -- (step7);
+
+\end{tikzpicture}
+ 
+\caption{Image processing and prediction pipeline used in the implemented Smart Agrocare system.}
+\label{fig_pipeline}
+\end{figure}
+
+Images are captured through \texttt{expo-image-picker} and standardized before transmission. The client sends a compact encoded payload to the Flask endpoint. The server converts input to model-ready tensors, performs inference, computes confidence and top-2 margin, and returns structured JSON for UI rendering.
+
+\subsection{Application Modules and Data Persistence}
+The mobile application is organized into modular screens and services for authentication, disease scanning, disease details, map markers, feedback collection, and account utilities. Local persistence is implemented using AsyncStorage keys for user profile/session, recent scans, and community interactions. This enables session continuity and rapid retrieval of historical predictions.
+
+\begin{table}[htbp]
+\caption{Primary Software Modules in Smart Agrocare}
+\begin{center}
+\begin{tabular}{|p{2.8cm}|p{3.8cm}|}
+\hline
+\textbf{Module} & \textbf{Responsibility} \\
+\hline
+Authentication & User login, registration, and session continuity \\
+\hline
+Scan and Predict & Image capture/upload and prediction request orchestration \\
+\hline
+Disease Advisory & Class-wise disease description and remedy presentation \\
+\hline
+Community Map & Marker visualization and location-linked disease notes \\
+\hline
+Recent History & Local storage and recall of prior scan outputs \\
+\hline
+Feedback & User rating and text review collection \\
+\hline
+\end{tabular}
+\label{tab_modules}
+\end{center}
+\end{table}
+
+\subsection{User Interface and Advisory Module}
+Following prediction, the app displays a diagnosis page containing disease details and remedy guidance. The advisory dataset is integrated with the app flow so users can directly move from diagnosis to action. Recent scans, community markers, and review records are persisted locally to maintain continuity across sessions.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig2_input.jpg}
+    \caption{Input: Captured Leaf}
+    \label{fig2a}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{fig2_output.jpg}
+    \caption{Output: Diagnosis \& Remedy}
+    \label{fig2b}
+\end{subfigure}
+\caption{Application flow from raw leaf image to disease diagnosis and remedy recommendation.}
+\label{fig2}
+\end{figure}
+
+\section{Results and Discussion}
+
+\subsection{System Behavior and Performance}
+The developed prototype was tested across representative Android devices for usability and response behavior. The end-to-end pipeline from image selection to disease output was stable across repeated runs. The modular API architecture allowed consistent prediction responses and clean integration with frontend state updates.
+
+Observed runtime behavior indicates that the local-network API mode supports near real-time interaction for field-like usage. The UI remains responsive during preprocessing and request cycles, and the rejection branch for uncertain predictions improves user trust by preferring explicit retries over low-confidence assertions.
+
+\begin{table}[htbp]
+\caption{Observed Prototype-Level Outcomes}
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Aspect} & \textbf{Observation} \\
+\hline
+Prediction Pipeline & Stable end-to-end operation \\
+\hline
+Response Behavior & Near real-time on local network \\
+\hline
+UI Flow & Smooth transition from input to advisory \\
+\hline
+Data Persistence & Recent scans and markers retained locally \\
+\hline
+\end{tabular}
+\label{tab_results}
+\end{center}
+\end{table}
+
+\subsection{Connectivity Considerations}
+The system is cloud-independent for core prediction logic when the local inference service is available, reducing dependence on internet-hosted AI infrastructure. This design improves practical deployability for low-resource settings while keeping future cloud migration open.
+
+\subsection{Limitations}
+Despite strong prototype behavior, two limitations remain. First, end users still require access to a reachable inference service endpoint, even though the system avoids public cloud dependence. Second, model coverage is bounded by available disease classes and image diversity in the current training corpus. These limitations motivate staged expansion of deployment modes and datasets.
+
+\section{Future Work}
+The current Smart Agrocare Portal establishes a robust baseline for mobile disease assistance. Several extensions are planned: expansion to additional crops and disease classes, multilingual advisory content, cloud-hosted optional inference mode, and expert-in-the-loop review for uncertain predictions.
+
+Additional directions include automated model update pipelines, telemetry-backed error analysis for misclassification patterns, and integration of agronomic context variables such as locality-specific climate trends. Together, these improvements can transition the platform from image-only diagnosis toward broader decision support for crop health management.
+
+\section{Conclusion}
+The \textbf{Smart Agrocare Portal} demonstrates that a mobile app integrated with a local deep-learning inference service can provide practical, low-latency disease guidance for agriculture. By combining React Native usability with EfficientNet-B0 based classification through Flask, the project offers a scalable architecture for precision farming support in diverse deployment contexts.
+
+\newpage
+
+\begin{thebibliography}{00}
+
+\bibitem{b1} S. P. Mohanty, D. P. Hughes, and M. Salath\'e, ``Using Deep Learning for Image-Based Plant Disease Detection,'' \textit{Frontiers in Plant Science}, vol. 7, p. 1419, Sep. 2016.
+
+\bibitem{b2} M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inverted Residuals and Linear Bottlenecks,'' in \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, Salt Lake City, UT, USA, Jun. 2018.
+
+\bibitem{b3} K. P. Ferentinos, ``Deep learning models for plant disease detection and diagnosis,'' \textit{Computers and Electronics in Agriculture}, vol. 145, pp. 311--318, Feb. 2018.
+
+\bibitem{b4} D. Smilkov \textit{et al.}, ``TensorFlow.js: Machine Learning for the Web and Beyond,'' in \textit{Proceedings of SysML Conference}, Palo Alto, CA, USA, 2019.
+
+\bibitem{b5} J. Chen, J. Chen, D. Zhang, Y. Sun, and Y. A. Nanehkaran, ``Using deep transfer learning for image-based plant disease identification,'' \textit{Computers and Electronics in Agriculture}, vol. 173, p. 105393, Jun. 2020.
+
+\bibitem{b6} E. C. Too, L. Yujun, S. Njuki, and L. Yingchun, ``A comparative study of fine-tuning deep learning models for plant disease identification,'' \textit{Computers and Electronics in Agriculture}, vol. 161, pp. 272--279, Jun. 2019.
+
+\bibitem{b7} A. Sharma, A. Jain, P. Gupta, and V. Chowdary, ``Machine Learning Applications for Precision Agriculture: A Comprehensive Review,'' \textit{IEEE Access}, vol. 9, pp. 4843--4873, 2021.
+
+\bibitem{b8} M. T. Habib, A. Majumder, A. Jakaria, and M. Akter, ``Machine vision based plant disease detection using mobile computing with lightweight deep learning models,'' \textit{IEEE Access}, vol. 11, pp. 10234--10250, 2023.
+
+\bibitem{b9} R. Saleem, J. Shah, and S. Mitra, ``Real-Time Plant Disease Detection Using Edge Intelligence on Mobile Devices,'' \textit{IEEE Internet of Things Journal}, vol. 11, no. 4, pp. 5678--5689, Feb. 2024.
+
+\bibitem{b10} L. Zhang, X. Wang, and Y. Liu, ``Smart Farming: A Survey on Edge Computing for Agricultural IoT,'' \textit{IEEE Transactions on Industrial Informatics}, vol. 20, no. 2, pp. 1201--1215, Feb. 2024.
+
+\end{thebibliography}
+
+\end{document}
