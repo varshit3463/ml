@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: agro-scan-api
+    env: python
+    plan: free
+    buildCommand: "pip install -r ml/requirements.txt"
+    startCommand: "gunicorn --chdir ml api_server:app"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11
